@@ -2980,7 +2980,6 @@ function AuthScreen() {
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [mode, setMode] = useState("signin"); // "signin" | "signup"
 
   const inputStyle = {
     width: "100%", background: "#f7f5f1", border: "1px solid rgba(44,42,38,0.10)",
@@ -2994,15 +2993,8 @@ function AuthScreen() {
     if (password.length < 8) { setError("Password must be at least 8 characters."); return; }
     setLoading(true);
     try {
-      if (mode === "signup") {
-        const { data, error: e } = await supabase.auth.signUp({ email, password });
-        if (e) throw e;
-        // If email confirmation is enabled in Supabase, no session is returned yet.
-        if (!data?.session) setSuccessMsg("Account created! Check your email to confirm, then sign in.");
-      } else {
-        const { error: e } = await supabase.auth.signInWithPassword({ email, password });
-        if (e) throw e;
-      }
+      const { error: e } = await supabase.auth.signInWithPassword({ email, password });
+      if (e) throw e;
     } catch (err) {
       setError(err.message || "Something went wrong. Please try again.");
     } finally { setLoading(false); }
@@ -3052,11 +3044,7 @@ function AuthScreen() {
 
           <button onClick={handleSubmit} disabled={loading}
             style={{ width: "100%", background: loading ? "rgba(184,134,42,0.3)" : "linear-gradient(135deg, #b8862a, #d4a84e)", border: "none", borderRadius: "12px", color: loading ? "rgba(255,255,255,0.5)" : "#fff", cursor: loading ? "not-allowed" : "pointer", fontSize: "14px", fontFamily: "'DM Sans', sans-serif", fontWeight: "700", letterSpacing: "0.04em", padding: "14px", textTransform: "uppercase", transition: "all 0.2s ease", marginBottom: "16px", boxShadow: "0 4px 18px rgba(184,134,42,0.45)" }}>
-            {loading ? "Please wait…" : (mode === "signup" ? "Create Account" : "Sign In")}
-          </button>
-
-          <button onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setError(""); setSuccessMsg(""); }} style={{ background: "none", border: "none", color: "#b8862a", cursor: "pointer", display: "block", fontSize: "13px", fontFamily: "'DM Sans', sans-serif", fontWeight: "600", margin: "0 auto 10px", padding: "4px", textAlign: "center" }}>
-            {mode === "signup" ? "Already have an account? Sign In" : "New here? Create Account"}
+            {loading ? "Please wait…" : "Sign In"}
           </button>
 
           <button onClick={handleForgotPassword} style={{ background: "none", border: "none", color: "#b8862a", cursor: "pointer", display: "block", fontSize: "12px", fontFamily: "'DM Sans', sans-serif", margin: "0 auto", padding: "4px", textAlign: "center", textDecoration: "underline" }}>
@@ -3561,33 +3549,6 @@ function CouplesTherapyProgressTab({ dm, colors, activeJourney, completedJourney
   );
 }
 
-// ─── $AY THANKS (DONATION PAGE) ───────────────────────────────────────────────
-const DONATION_URL = "https://buy.stripe.com/00w14n6HTe7ffgo4QD53O00";
-
-function SayThanksPage({ dm, colors, onBack }) {
-  const bodyStyle = { margin: "0 0 16px 0", color: colors.questionText, fontSize: "15px", lineHeight: "1.75", fontFamily: "'DM Sans', sans-serif", fontWeight: "300" };
-  return (
-    <div style={{ animation: "fadeIn 0.4s ease" }}>
-      <button onClick={onBack} style={{ background: colors.signOutBg, border: `1px solid ${colors.signOutBorder}`, borderRadius: "10px", color: colors.signOutColor, cursor: "pointer", fontSize: "13px", fontFamily: "'DM Sans', sans-serif", padding: "8px 16px", marginBottom: "24px" }}>
-        ← Back
-      </button>
-      <h2 style={{ margin: "0 0 20px 0", fontFamily: "'Cormorant Garamond', serif", fontStyle: "italic", fontSize: "34px", fontWeight: "400", color: colors.titleColor, lineHeight: "1.2" }}>
-        $ay Thanks
-      </h2>
-      <p style={bodyStyle}>Tonight’s Connection was created to help you build deeper connections through meaningful conversations. Whether you’re strengthening a relationship, getting to know someone new, or making time for the conversations that matter, this app is here to help.</p>
-      <p style={bodyStyle}>Keeping the app available takes ongoing hosting and maintenance. If Tonight’s Connection has added value to your life and you’d like to help support its continued free use, you can make a voluntary donation.</p>
-      <p style={bodyStyle}>Every contribution is appreciated. Your support helps us keep the conversations going and the app accessible to everyone.</p>
-      <p style={bodyStyle}>Thank you for being part of the Tonight’s Connection community.</p>
-      <p style={{ ...bodyStyle, margin: "0 0 4px 0" }}>With gratitude,</p>
-      <p style={{ ...bodyStyle, margin: "0 0 28px 0", fontFamily: "'Lora', serif", fontStyle: "italic" }}>Tonight’s Connection</p>
-      <a href={DONATION_URL} target="_blank" rel="noopener noreferrer"
-        style={{ display: "block", boxSizing: "border-box", width: "100%", textAlign: "center", textDecoration: "none", background: "linear-gradient(135deg, #b8862a, #d4a84e)", borderRadius: "12px", color: "#fff", fontSize: "14px", fontFamily: "'DM Sans', sans-serif", fontWeight: "700", letterSpacing: "0.04em", padding: "15px", textTransform: "uppercase", boxShadow: "0 4px 18px rgba(184,134,42,0.35)" }}>
-        Make a Donation
-      </a>
-    </div>
-  );
-}
-
 // ─── MAIN APP ─────────────────────────────────────────────────────────────────
 export default function App() {
   const [session, setSession] = useState(null);
@@ -3981,10 +3942,6 @@ export default function App() {
               </button>
             ))}
           </div>
-          <button onClick={() => { setTab("sayThanks"); setSelectedCategory(null); setActiveGame(null); try { window.scrollTo(0, 0); } catch {} }}
-            style={{ display: "block", width: "100%", marginTop: "8px", background: "linear-gradient(135deg, #b8862a, #d4a84e)", border: tab === "sayThanks" ? "2px solid #8a6220" : "2px solid transparent", borderRadius: "10px", color: "#fff", cursor: "pointer", fontSize: "13px", fontFamily: "'DM Sans', sans-serif", fontWeight: "700", letterSpacing: "0.04em", padding: "10px 12px", boxShadow: "0 3px 12px rgba(184,134,42,0.35)" }}>
-            $ay Thanks
-          </button>
         </div>
       </div>
 
@@ -4245,10 +4202,6 @@ export default function App() {
                 saving={ctSaving} readOnly={false} editMode={!!ctReviewSection} />
             )}
           </div>
-        )}
-
-        {tab === "sayThanks" && (
-          <SayThanksPage dm={dm} colors={colors} onBack={() => setTab("daily")} />
         )}
 
         {tab === "couplesTherapyProgress" && (
