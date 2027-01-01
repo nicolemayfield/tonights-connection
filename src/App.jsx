@@ -2973,7 +2973,7 @@ function pickRandomDateIdea(usedMap) {
 }
 
 // ─── AUTH SCREEN ──────────────────────────────────────────────────────────────
-function AuthScreen() {
+function AuthScreen({ onShowPrivacy }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -3049,6 +3049,9 @@ function AuthScreen() {
 
           <button onClick={handleForgotPassword} style={{ background: "none", border: "none", color: "#b8862a", cursor: "pointer", display: "block", fontSize: "12px", fontFamily: "'DM Sans', sans-serif", margin: "0 auto", padding: "4px", textAlign: "center", textDecoration: "underline" }}>
             Forgot password?
+          </button>
+          <button onClick={onShowPrivacy} style={{ background: "none", border: "none", color: "#948d7f", cursor: "pointer", display: "block", fontSize: "11px", fontFamily: "'DM Sans', sans-serif", margin: "10px auto 0", padding: "4px", textAlign: "center", textDecoration: "underline" }}>
+            Privacy Policy
           </button>
         </div>
       </div>
@@ -3241,8 +3244,115 @@ function PasswordSetup({ onComplete }) {
   );
 }
 
+// ─── PRIVACY POLICY ────────────────────────────────────────────────────────────
+const PRIVACY_EMAIL = "tonightsconnection@outlook.com";
+const PRIVACY_EFFECTIVE = "December 31, 2026";
+const PRIVACY_SECTIONS = [
+  { h: "Who We Are", p: ["Tonight's Connection is a conversation and connection app operated by Nicole Mayfield (\"we\", \"us\"). This policy covers the Tonight's Connection app, its website and its support page."] },
+  { h: "Information We Collect", ul: [
+    ["Account", "Email address and password. Your password is stored only in scrambled (hashed) form."],
+    ["Purchase", "Order number, date and payment status from Shopify. We never receive your card number."],
+    ["Your activity", "The questions you have used and when, and your favorites."],
+    ["Couples Therapy", "The answers either partner types into the response boxes, plus your progress and completion dates."],
+    ["Technical", "Basic records such as IP address, browser type and errors, used to run and protect the app."],
+    ["Support", "The email address and messages you send us."],
+  ] },
+  { h: "How We Use Your Information", ul: [
+    "To create your account and sign you in",
+    "To show your questions and keep your progress and saved answers",
+    "To send account emails, such as your access link and password reset",
+    "To answer support requests",
+    "To prevent fraud and misuse, and to meet legal duties",
+  ] },
+  { h: "Couples Therapy and Personal Content", p: [
+    "What you write in Couples Therapy may be personal. It is saved to your account and shown only when you sign in. Partners share one login, so anyone with your password can read your saved answers. Write only what you are comfortable having stored, and keep your password private.",
+    "Couples Therapy is a guided conversation tool. It is not professional counseling, therapy or medical care. If you are in crisis or in danger, call 911, or call or text 988 in the U.S.",
+  ] },
+  { h: "Voice Typing", p: ["If you speak your answers using your phone keyboard's microphone, your device maker (such as Apple or Google) turns your speech into text under its own privacy policy. The app itself never records or stores audio."] },
+  { h: "Who Can See Your Information", p: ["Other customers cannot see your account, activity or saved answers. We access information only to run the app, help you, or meet legal duties."] },
+  { h: "Who We Share It With", p: ["We share information only with companies that help us run Tonight's Connection:"], ul: [
+    ["Shopify", "Checkout and payment"],
+    ["Supabase", "Database and sign-in"],
+    ["Vercel", "Website and app hosting"],
+    ["Resend", "Account emails"],
+  ], p2: ["We may also disclose information if the law requires it, or to protect people's safety or our rights. If the business is sold or transferred, your information may move with it, and this policy will still apply until you are told otherwise. We do not sell or share your information for advertising."] },
+  { h: "Storage and Security", p: ["Information is encrypted while it travels and while it is stored. Each account can reach only its own information. No system is perfectly secure, so please choose a strong, unique password. Our providers may store and process information in the United States."] },
+  { h: "How Long We Keep It", p: ["We keep your activity, progress and saved answers while you have an account. When we delete your account, it leaves the live app right away, and any backup copies expire on our provider's schedule. Our providers may keep technical logs for a limited time. We keep purchase records as long as tax, accounting and legal rules require."] },
+  { h: "Your Choices", ul: [
+    ["Edit", "Change or rewrite your Couples Therapy answers at any time."],
+    ["Delete", "Email us to delete your account and its information. Deletion is permanent."],
+    ["Ask", "Request a copy or correction of your information by emailing us."],
+  ], p2: ["Depending on where you live, you may have other privacy rights. We will not treat you differently for using them."] },
+  { h: "Cookies and Tracking", p: ["We use browser storage only to keep you signed in and remember settings. We use no advertising cookies and do not track you across other websites. Because we do no such tracking, the app works the same when your browser sends a \"Do Not Track\" signal."] },
+  { h: "Age", p: ["Tonight's Connection is for adults 18 and older. We do not knowingly collect information from anyone younger. If you believe we have, contact us and we will delete it."] },
+  { h: "Changes to This Policy", p: ["We will post any changes here with a new effective date. If a change is significant, we will also email you before it takes effect."] },
+];
+
+function PrivacyPolicyPage({ onBack }) {
+  const ink = "#2c2a26";
+  const gold = "#8a6220";
+  const bodyStyle = { margin: "0 0 12px 0", color: ink, fontSize: "14px", lineHeight: "1.7", fontFamily: "'DM Sans', sans-serif" };
+  const h3Style = { margin: "24px 0 8px 0", color: gold, fontSize: "14px", fontWeight: "600", letterSpacing: "0.02em", fontFamily: "'DM Sans', sans-serif" };
+  const ulStyle = { margin: "0 0 12px 0", paddingLeft: "20px" };
+  const liStyle = { margin: "0 0 6px 0", color: ink, fontSize: "14px", lineHeight: "1.65", fontFamily: "'DM Sans', sans-serif" };
+  const renderUl = (items, key) => (
+    <ul key={key} style={ulStyle}>
+      {items.map((it, i) => (
+        <li key={i} style={liStyle}>
+          {Array.isArray(it) ? (<><span style={{ fontWeight: "600" }}>{it[0]}:</span> {it[1]}</>) : it}
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <div style={{ minHeight: "100vh", background: "linear-gradient(180deg, #f8f6f2 0%, #efece5 100%)", padding: "24px 16px 48px", fontFamily: "'DM Sans', sans-serif", overflowWrap: "anywhere" }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+        * { box-sizing: border-box; }
+      `}</style>
+      <div style={{ maxWidth: "640px", margin: "0 auto", background: "#fff", border: "1px solid rgba(44,42,38,0.06)", borderRadius: "20px", padding: "28px 24px 32px", boxShadow: "0 20px 50px rgba(40,35,25,0.08)" }}>
+        <button onClick={onBack} style={{ background: "none", border: "none", color: "#b8862a", cursor: "pointer", fontSize: "13px", fontFamily: "'DM Sans', sans-serif", padding: "4px 0", marginBottom: "14px" }}>
+          ← Back
+        </button>
+        <h1 style={{ margin: "0 0 10px 0", fontFamily: "'Cormorant Garamond', serif", fontStyle: "italic", fontSize: "30px", fontWeight: "400", color: ink, lineHeight: "1.2" }}>
+          Tonight's Connection Privacy Policy
+        </h1>
+        <p style={bodyStyle}>Tonight's Connection saves what you write in Couples Therapy so you can return to it. We do not sell your information or show you ads.</p>
+        <p style={{ ...bodyStyle, fontSize: "12px", color: "#6b665c" }}>Effective date: {PRIVACY_EFFECTIVE}</p>
+        {PRIVACY_SECTIONS.map((s) => (
+          <div key={s.h}>
+            <h3 style={h3Style}>{s.h}</h3>
+            {s.p && s.p.map((t, i) => <p key={"p" + i} style={bodyStyle}>{t}</p>)}
+            {s.ul && renderUl(s.ul, "ul")}
+            {s.p2 && s.p2.map((t, i) => <p key={"q" + i} style={bodyStyle}>{t}</p>)}
+          </div>
+        ))}
+        <h3 style={h3Style}>Contact Us</h3>
+        <p style={bodyStyle}><a href={"mailto:" + PRIVACY_EMAIL} style={{ color: gold }}>{PRIVACY_EMAIL}</a></p>
+        <button onClick={onBack} style={{ width: "100%", background: "linear-gradient(135deg, #b8862a, #d4a84e)", border: "none", borderRadius: "12px", color: "#fff", cursor: "pointer", fontSize: "13px", fontFamily: "'DM Sans', sans-serif", fontWeight: "700", letterSpacing: "0.04em", padding: "14px", textTransform: "uppercase", marginTop: "20px" }}>
+          Back to the App
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function CouplesTherapyPrivacyNotice({ colors, onShowPrivacy }) {
+  const txt = { margin: "0 0 8px 0", color: colors.subColor, fontSize: "13px", lineHeight: "1.65", fontFamily: "'DM Sans', sans-serif" };
+  return (
+    <div style={{ background: colors.cardBg, border: `1px solid ${colors.cardBorder}`, borderRadius: "12px", padding: "14px 16px", margin: "0 0 16px 0" }}>
+      <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "13px", fontWeight: "600", color: colors.titleColor, marginBottom: "6px" }}>Before You Begin</div>
+      <p style={txt}>What you write here is saved to your account so you can come back to it. Other customers can't see it, but anyone with your login can. Write only what you're comfortable having stored.</p>
+      <p style={txt}>This is a guided conversation tool, not professional counseling or medical care.</p>
+      <button onClick={onShowPrivacy} style={{ background: "none", border: "none", color: "#b8862a", cursor: "pointer", fontSize: "12px", fontFamily: "'DM Sans', sans-serif", textDecoration: "underline", padding: "2px 0" }}>
+        Read our Privacy Policy
+      </button>
+    </div>
+  );
+}
+
 // ─── COUPLES THERAPY COMPONENTS ────────────────────────────────────────────────
-function CouplesTherapyOnboarding({ dm, colors, onBegin }) {
+function CouplesTherapyOnboarding({ dm, colors, onBegin, onShowPrivacy }) {
   const headingStyle = { margin: "26px 0 10px 0", fontFamily: "'Cormorant Garamond', serif", fontSize: "22px", fontWeight: "400", color: colors.titleColor, lineHeight: "1.25" };
   const bodyStyle = { margin: "0 0 14px 0", color: colors.subColor, fontSize: "13px", lineHeight: "1.75", fontFamily: "'DM Sans', sans-serif" };
   return (
@@ -3268,6 +3378,7 @@ function CouplesTherapyOnboarding({ dm, colors, onBegin }) {
         );
         return null;
       })}
+      <CouplesTherapyPrivacyNotice colors={colors} onShowPrivacy={onShowPrivacy} />
       <button onClick={onBegin} style={{ width: "100%", background: "linear-gradient(135deg, #b8862a, #d4a84e)", border: "none", borderRadius: "12px", color: "#fff", cursor: "pointer", fontSize: "13px", fontFamily: "'DM Sans', sans-serif", fontWeight: "700", letterSpacing: "0.04em", padding: "14px", textTransform: "uppercase", marginTop: "8px", boxShadow: "0 4px 18px rgba(184,134,42,0.35)" }}>
         Begin Couples Therapy
       </button>
@@ -3554,6 +3665,9 @@ export default function App() {
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [needsPasswordSetup, setNeedsPasswordSetup] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(() => {
+    try { return new URLSearchParams(window.location.search).get("page") === "privacy"; } catch { return false; }
+  });
   const [usedMap, setUsedMap] = useState({});
   const [dataLoading, setDataLoading] = useState(false);
   const [tab, setTab] = useState("daily");
@@ -3868,6 +3982,17 @@ export default function App() {
 
   const handleSignOut = async () => await supabase.auth.signOut();
 
+  const openPrivacy = () => { setShowPrivacy(true); try { window.scrollTo(0, 0); } catch {} };
+  const closePrivacy = () => {
+    setShowPrivacy(false);
+    try {
+      if (new URLSearchParams(window.location.search).get("page") === "privacy") {
+        window.history.replaceState({}, "", window.location.pathname + window.location.hash);
+      }
+      window.scrollTo(0, 0);
+    } catch {}
+  };
+
   const totalAvailable = BROWSABLE_CATEGORIES.reduce((sum, cat) => sum + cat.questions.filter((q) => isAvailable(usedMap, cat.id, q)).length, 0);
   const totalUsed = BROWSABLE_CATEGORIES.reduce((sum, cat) => sum + cat.questions.filter((q) => !isAvailable(usedMap, cat.id, q)).length, 0);
   const dailyQuestions = BROWSABLE_CATEGORIES.map((cat) => ({ category: cat, question: getDailyQuestion(cat.id, cat.questions, usedMap) })).filter((d) => d.question !== null);
@@ -3875,6 +4000,8 @@ export default function App() {
 
   const handleSurpriseMe = () => setSurpriseQuestion(pickRandomAvailable(usedMap));
   const handleShuffleDateIdea = () => setShuffledDateIdea(pickRandomDateIdea(usedMap));
+
+  if (showPrivacy) return <PrivacyPolicyPage onBack={closePrivacy} />;
 
   if (authLoading) return (
     <div style={{ height: "100vh", minHeight: "100vh", background: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center", overscrollBehavior: "none" }}>
@@ -3886,7 +4013,7 @@ export default function App() {
     <PasswordSetup onComplete={() => setNeedsPasswordSetup(false)} />
   );
 
-  if (!session) return <AuthScreen />;
+  if (!session) return <AuthScreen onShowPrivacy={openPrivacy} />;
 
   return (
     <div style={{ minHeight: "100vh", background: colors.bg, fontFamily: "'DM Sans', sans-serif", color: colors.titleColor, overscrollBehavior: "none", transition: "background 0.3s ease", overflowWrap: "anywhere" }}>
@@ -4170,7 +4297,7 @@ export default function App() {
             {ctDataLoading ? (
               <div style={{ textAlign: "center", padding: "48px 24px", color: colors.subColor, fontFamily: "'Lora', serif", fontStyle: "italic" }}>Loading…</div>
             ) : ctShowOnboarding || (!ctActiveJourney && !ctOnboardingSeen && ctCompletedJourneys.length === 0) ? (
-              <CouplesTherapyOnboarding dm={dm} colors={colors} onBegin={handleBeginCouplesTherapy} />
+              <CouplesTherapyOnboarding dm={dm} colors={colors} onBegin={handleBeginCouplesTherapy} onShowPrivacy={openPrivacy} />
             ) : !ctActiveJourney && ctCompletedJourneys.length > 0 ? (
               <CouplesTherapyCompletion dm={dm} colors={colors}
                 onExploreDates={() => { setTab("dateIdeas"); setSelectedCategory(null); setActiveGame(null); try { window.scrollTo(0, 0); } catch {} }}
@@ -4179,11 +4306,12 @@ export default function App() {
               <div style={{ animation: "fadeIn 0.4s ease" }}>
                 <h2 style={{ margin: "0 0 6px 0", fontFamily: "'Cormorant Garamond', serif", fontSize: "30px", fontWeight: "300", color: colors.titleColor }}>Couples Therapy</h2>
                 <p style={{ margin: "0 0 20px 0", color: colors.subColor, fontSize: "13px", fontFamily: "'DM Sans', sans-serif" }}>
-                  A guided journey for the two of you, one section at a time.
+                  A Guided Conversation for the Two of You
                 </p>
                 <button onClick={() => setCtShowOnboarding(true)} style={{ background: "none", border: "none", color: "#b8862a", cursor: "pointer", fontSize: "11px", fontFamily: "'DM Sans', sans-serif", textDecoration: "underline", padding: "4px", marginBottom: "16px", display: "block" }}>
                   About Couples Therapy
                 </button>
+                <CouplesTherapyPrivacyNotice colors={colors} onShowPrivacy={openPrivacy} />
                 <button onClick={handleBeginCouplesTherapy} style={{ width: "100%", background: "linear-gradient(135deg, #b8862a, #d4a84e)", border: "none", borderRadius: "12px", color: "#fff", cursor: "pointer", fontSize: "13px", fontFamily: "'DM Sans', sans-serif", fontWeight: "700", letterSpacing: "0.04em", padding: "14px", textTransform: "uppercase", boxShadow: "0 4px 18px rgba(184,134,42,0.35)" }}>
                   Begin Couples Therapy
                 </button>
@@ -4239,6 +4367,12 @@ export default function App() {
             )}
           </div>
         )}
+
+        <div style={{ textAlign: "center", padding: "28px 0 12px" }}>
+          <button onClick={openPrivacy} style={{ background: "none", border: "none", color: colors.subColor, cursor: "pointer", fontSize: "11px", fontFamily: "'DM Sans', sans-serif", textDecoration: "underline", padding: "4px" }}>
+            Privacy Policy
+          </button>
+        </div>
       </div>
     </div>
   );
